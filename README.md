@@ -55,9 +55,8 @@ Its Gen3 siblings live in
 
 The ROM's **ARM7TDMI machine code is statically translated to native C** — every
 function the game runs becomes a real generated C function. Unlike most recomp
-projects, **the GBA BIOS is recompiled and executed too** (not HLE'd or stubbed),
-so the boot sequence and interrupt/SWI handlers run as real recompiled code. The
-rest of the console — the PPU (graphics), APU + M4A sound engine, DMA, timers, the
+projects, BIOS services and console devices are provided by the shared engine's
+native path. A supplied BIOS remains available where required. The rest of the console — the PPU (graphics), APU + M4A sound engine, DMA, timers, the
 cartridge flash save chip + RTC, and hardware I/O — is modeled by the `gbarecomp`
 runtime.
 
@@ -81,8 +80,7 @@ The runtime **refuses to launch on an unrecognized ROM** — the SHA-1 must matc
 2. Run `EmeraldRecomp`.
 3. Supply your own **legally-obtained** Pokémon Emerald (USA) ROM when prompted.
    The path is cached next to the exe for future launches.
-4. Play. Early on you may briefly see the interpreter warm up new code paths; once
-   warmed (and cached), they run native.
+4. Press **Play** in the shared launcher.
 
 ## Android saved games
 
@@ -138,66 +136,45 @@ larger lobbies and Single-Pak multiboot are future work.
 
 Save states: **Shift+F1–F9** save to a slot, **F1–F9** load it.
 
-## How it self-improves
+## Native execution
 
-`gbarecomp`'s coverage is honest: a path that wasn't statically recompiled is
-**bridged through the interpreter** the first time, *loudly*, then healed:
-
-- **First hit:** the interpreter runs the missed function (correct, just not
-  native) and the runtime records it.
-- **Heal:** the function is **JIT-compiled to native in-process** via a
-  toolchain-less backend (sljit) — no compiler required on your machine.
-- **Persist:** the healed path is written to a per-ROM cache
-  (`recomp_cache/<rom-sha1>/`), so **the next launch re-JITs it up front** and it
-  runs native from the start.
-
-The result is a game that converges toward fully-native execution the more it's
-played, and **stays** improved across launches. A handful of instruction patterns
-the JIT can't lower yet stay on the interpreter (precision over recall); those are
-emitter gaps that close over time. Self-improvement is on by default; set
-`GBARECOMP_SELFHEAL_RECOMPILE=0` for a pure-interpreter run.
+Current source uses the shared engine's native default for BIOS services,
+graphics, audio and translated game code. Unsupported required BIOS services
+are reported rather than treated as successful no-ops. Native save files and
+the title's RTC support remain part of the shared runtime contract.
 
 ## Building from source
 
-The [overworld widescreen experiment](docs/WIDESCREEN_EXPERIMENT.md)
-adds Fit to window, 16:9, 21:9 and 32:9 choices through the Mods catalog. This
-version expands scenery and live NPC visibility. Starting with v0.0.6, Fit also
-fills portrait windows, overworld menus anchor to the viewport edges, and door
-animations retain expanded scenery. Distant object spawning and
-field effects retain the game's original limits; unsupported scenes use the
-original centered view. Fresh installations enable the bundled mod with Fit
-to window; existing saved mod choices are preserved.
+Initialize the pinned engine, front end and their nested dependencies:
 
-**Prerequisites (Windows):** [MSYS2](https://www.msys2.org/) with the mingw64
-toolchain (`gcc`/`g++`), CMake 3.16+, Ninja, and SDL2 (mingw64 package). Builds
-are invoked from PowerShell with the mingw64 toolchain on `PATH`.
-
-**1. Clone this repo next to `gbarecomp`** (the game repo builds against the
-sibling engine checkout on `main`):
-
-```
-git clone https://github.com/mstan/gbarecomp.git
-git clone https://github.com/mstan/EmeraldRecomp.git
+```sh
+git clone --recurse-submodules https://github.com/mstan/EmeraldRecomp.git
 cd EmeraldRecomp
 ```
 
-**2. Supply your ROM** at `variants/emerald/roms/emerald_usa.gba` (SHA-1 above).
-ROMs are gitignored and never committed.
+Use Python 3.11+, CMake, Ninja, a C++20 compiler and SDL2/OpenGL development
+libraries. Windows builds use the MSYS2 MinGW64 toolchain. The engine's shared
+entry point validates the original inputs and pins, then generates guest code
+inside the build tree and builds the title:
 
-**3. Recompile + build.** The committed `variants/emerald/symbols/*.toml` are the
-importer output, so you can regenerate the C and build directly:
-
-```
-# from PowerShell, mingw64 on PATH
-gba_recompile --rom variants/emerald/roms/emerald_usa.gba \
-              --config variants/emerald/symbols/emerald_usa.toml \
-              --out variants/emerald/generated
-cmake -S . -B build -G Ninja
-cmake --build build --target EmeraldRecomp
+```sh
+python gbarecomp/tools/consumer_build.py --project-root . --rom <original.gba> --bios <gba_bios.bin> --build-dir build --profile quick --jobs 2
 ```
 
-(`gba_recompile` is built from the `gbarecomp` checkout; see that repo's README.)
-The recompiled translation unit is large — expect a multi-minute compile.
+Supply the supported original ROM listed in `baserom.md` or the title config.
+The original file remains unchanged. The engine selects its native execution
+and rendering paths by default; LLE is a separate named engine build.
+
+To create a distributable from the default branch, use the shared release
+build and packager:
+
+```sh
+python gbarecomp/tools/consumer_build.py --project-root . --rom <original.gba> --bios <gba_bios.bin> --build-dir build-release --profile release --package --jobs 2
+```
+
+Packaging checks the release profile and stages the shared runtime, front end,
+licenses and title-owned data described by `release.json`. Original inputs,
+ROM-derived source, saves, caches and local paths stay out of the package.
 
 ## License
 
