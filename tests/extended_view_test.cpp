@@ -1,6 +1,6 @@
-#include "emerald_extended_view.h"
-#include "emerald_object_view.h"
-#include "emerald_ui_view.h"
+#include "field_view.h"
+#include "object_view.h"
+#include "ui_view.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <memory>
 
-using emerald::ViewStatus;
+using gen3::ViewStatus;
 void require(bool pass, const char* message) {
     if (!pass) { std::fprintf(stderr, "%s\n", message); std::exit(1); }
 }
@@ -19,8 +19,8 @@ struct Fixture {
     std::vector<std::uint8_t> rom = std::vector<std::uint8_t>(0x10000);
     std::vector<std::uint8_t> vram = std::vector<std::uint8_t>(0x18000);
     std::vector<std::uint8_t> io = std::vector<std::uint8_t>(0x400);
-    emerald::ViewMemory memory() const {
-        return {ewram.data(), iwram.data(), rom.data(), rom.size(), vram.data(), io.data()};
+    gen3::ViewMemory memory() const {
+        return {ewram.data(), iwram.data(), rom.data(), rom.size(), vram.data(), io.data(), nullptr, nullptr, &gen3::game_profile()};
     }
     void word(std::uint32_t addr, unsigned value) {
         auto* p = const_cast<std::uint8_t*>(memory().bytes(addr, 2));
@@ -88,7 +88,7 @@ int main() {
             }
         }
         std::fill_n(fog.vram.begin()+0x10000,2048,0x11);pal[0x202]=31;
-        emerald::FieldView field;auto objects=std::make_unique<emerald::ObjectView>();
+        gen3::FieldView field;auto objects=std::make_unique<gen3::ObjectView>();
         require(field.prepare(memory,569)==ViewStatus::Ready,"fog fixture field failed");
         require(objects->prepare(memory,field,569),"fog grid rejected");
         int left,width;const auto* row=objects->row(8,&left,&width);
@@ -126,8 +126,8 @@ int main() {
         auto memory = npc.memory(); memory.oam = oam.data(); memory.pal = pal.data();
         pal[0x242] = 31;
         npc.reg(0, 0x1e40); npc.dword(0x030022e0, 100);
-        emerald::FieldView field;
-        auto objects = std::make_unique<emerald::ObjectView>();
+        gen3::FieldView field;
+        auto objects = std::make_unique<gen3::ObjectView>();
         require(field.prepare(memory, 240, 854) == ViewStatus::Ready, "dormant NPC map failed");
         const auto check = [&](int x, bool visible, const char* message) {
             int left, width;
@@ -212,7 +212,7 @@ int main() {
         maps.word(0x02000000 + (10*40+0)*2, 0x3ff);
         maps.word(0x02000000 + (10*40+34)*2, 0x3ff);
         const auto ewram = maps.ewram, iwram = maps.iwram, rom = maps.rom;
-        emerald::FieldView field;
+        gen3::FieldView field;
         require(field.prepare(maps.memory(), 569, 854) == ViewStatus::Ready, "connected field rejected");
         const auto check = [&](int x, int y, unsigned id, const char* message) {
             std::uint16_t tile = 0;
@@ -239,7 +239,7 @@ int main() {
     }
     {
         Fixture portrait;
-        emerald::FieldView field;
+        gen3::FieldView field;
         require(field.prepare(portrait.memory(), 240, 427) == ViewStatus::Ready, "portrait field rejected");
         std::uint16_t tile;
         require(field.tile(2, 0, -133, &tile) && field.tile(2, 239, 293, &tile), "portrait bounds missing");
@@ -253,7 +253,7 @@ int main() {
         portrait.dword(0x0202000c, 0x02021000);
         const int at = 27 * 0x800 + (32 + 22) * 2;
         portrait.vram[at] = 0x39; portrait.vram[at+1] = 0xf1;
-        emerald::UiView ui;
+        gen3::UiView ui;
         ui.prepare(portrait.memory(), field, 240, 427);
         int sx = 0, sy = 0;
         // The owner-selected portrait layout centres this menu: its interior
@@ -280,7 +280,7 @@ int main() {
             const int offset = (28 + bg) * 0x800 + (6 * 32 + 6) * 2;
             door.vram[offset] = entries[bg]; door.vram[offset+1] = entries[bg] >> 8;
         }
-        emerald::FieldView field;
+        gen3::FieldView field;
         require(field.prepare(door.memory(), 569) == ViewStatus::Ready, "animated door caused fallback");
         door.vram[30 * 0x800 + (6 * 32 + 6) * 2] ^= 1;
         require(field.prepare(door.memory(), 569) == ViewStatus::Unverified, "unrelated door-shaped corruption accepted");
@@ -304,9 +304,9 @@ int main() {
         std::copy_n(npc.ewram.data()+0x20630, 6, oam.data());
         std::fill_n(npc.vram.begin()+0x10000, 256, 0x11);
         pal[0x202] = 31;
-        emerald::FieldView field;
+        gen3::FieldView field;
         // Large host framebuffer stays off the small Windows stack.
-        auto objects = std::make_unique<emerald::ObjectView>();
+        auto objects = std::make_unique<gen3::ObjectView>();
         require(field.prepare(memory, 569) == ViewStatus::Ready, "NPC fixture field failed");
         require(objects->prepare(memory, field, 569) && objects->verified_parts() == 1,
                 "visible NPC failed OAM validation");
@@ -358,7 +358,7 @@ int main() {
                 "NPC layer survived native/non-field reset");
     }
     Fixture f;
-    emerald::FieldView view;
+    gen3::FieldView view;
     require(view.prepare(f.memory(), 240) == ViewStatus::Native, "native mode not inert");
     const auto ewram = f.ewram, iwram = f.iwram, rom = f.rom, vram = f.vram, io = f.io;
     for (int width : {241, 284, 373, 569}) {

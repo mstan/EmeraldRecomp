@@ -114,7 +114,8 @@ The `doors-menu` route uses the Sept 20 doorway F1 fixture, checks visible door
 margins and Start-menu edge placement, and excludes published UI rectangles
 from the native-center comparison while still comparing guest memory exactly.
 It also checks that a stale `GBARECOMP_VIEW_WIDTH=569` cannot enable the disabled
-feature. All game runs use `GBARECOMP_STRICT_STATIC=1`.
+feature. Strict scenario runs require the named `qa-stop` build; the scripts
+check its recorded CMake profile before launching it.
 
 `tools/widescreen_resize_smoke.py` takes the same path arguments and tests the
 experiment's own hidden Windows SDL window. It verifies adaptive 16:9, 21:9,

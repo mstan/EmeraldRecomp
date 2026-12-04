@@ -1,0 +1,16 @@
+{
+  "name": "Pok\u00e9mon Emerald Version",
+  "target": "EmeraldRecomp",
+  "repository": "mstan/EmeraldRecomp",
+  "version": "0.1.9",
+  "default_variant": "emerald",
+  "variants": {
+    "emerald": {
+      "rom_sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7",
+      "config": "variants/emerald/game.toml"
+    }
+  },
+  "artwork": "variants/emerald/launcher/boxart.tga",
+  "launcher": "variants/emerald/launcher",
+  "icon": "android/app/src/main/res/mipmap-anydpi/ic_launcher.xml"
+}

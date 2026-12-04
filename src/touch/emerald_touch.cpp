@@ -9,7 +9,7 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "emerald_extended_view.h"
+#include "field_view.h"
 #include "host_overlay.h"
 #include "host_window.h"
 #include "mini_json.h"
@@ -134,7 +134,7 @@ bool view_to_native(float vx, float vy, float* nx, float* ny) {
     const int x = static_cast<int>(std::floor(vx)) - static_cast<int>(c.extra_left);
     const int y = static_cast<int>(std::floor(vy)) - static_cast<int>(c.extra_top);
     int sx = x, sy = y;
-    ui_view_source(x, y, &sx, &sy);
+    gen3::ui_view_source(x, y, &sx, &sy);
     *nx = static_cast<float>(sx) + (vx - std::floor(vx));
     *ny = static_cast<float>(sy) + (vy - std::floor(vy));
     return sx >= 0 && sy >= 0 && sx < 240 && sy < 160;

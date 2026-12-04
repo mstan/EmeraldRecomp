@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(EmeraldRecomp VERSION 0.1.8 LANGUAGES C CXX)
+project(EmeraldRecomp VERSION 0.1.9 LANGUAGES C CXX)
 set(GBARECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/gbarecomp" CACHE PATH "Shared engine")
 include("${GBARECOMP_ROOT}/cmake/GbaGame.cmake")
 if(ANDROID)
@@ -19,8 +19,10 @@ gbarecomp_add_game(${_target} ${_netplay}
         "GBARECOMP_BUILTIN_SHA1=\"f3ae088181bf583e55daf962a92bb46f4f1d07b7\""
         GBARECOMP_BUILTIN_CRC32=0x1F1C08FB "GBARECOMP_BUILTIN_REGION=\"USA\""
         "GBARECOMP_BOXART=\"assets/img/boxart.tga\""
-    SOURCES src/main.cpp src/emerald_extended_view.cpp src/emerald_object_view.cpp
-        src/mods/emerald_adaptive_view_plugin.cpp src/emerald_ui_view.cpp
+    SOURCES src/main.cpp
         src/mods/emerald_absolute_rtc_plugin.cpp src/touch/emerald_scene.cpp
         src/touch/emerald_touch.cpp src/touch/emerald_touch_menus.cpp
         src/touch/emerald_touch_battle.cpp src/touch/emerald_touch_field.cpp)
+
+include("${GBARECOMP_ROOT}/cmake/GbaGen3View.cmake")
+gbarecomp_target_gen3_view(${_target} PROFILE src/gen3_profile.cpp)
