@@ -35,10 +35,6 @@ Its Gen3 siblings live in
 
 ## Screenshots
 
-| Pokémon Emerald — title screen | Pokémon Emerald — a wild encounter |
-|---|---|
-| ![Pokémon Emerald — title screen, native recompiled build](docs/screenshots/emerald-title.png) | ![Pokémon Emerald — a wild encounter, running natively](docs/screenshots/emerald-gameplay.png) |
-
 *Native recompiled builds (no emulator), captured running the original ROM.*
 
 ---
@@ -67,9 +63,9 @@ redistributed**; you supply your own legally-dumped copy.
 
 ## ROM
 
-| Target          | Game            | ROM (USA) | SHA-1                                      | Debug port |
-|-----------------|-----------------|-----------|-------------------------------------------|------------|
-| `EmeraldRecomp` | Pokémon Emerald | USA       | `f3ae088181bf583e55daf962a92bb46f4f1d07b7` | 19892      |
+| Target          | Game            | ROM (USA) | SHA-1                                      |
+|-----------------|-----------------|-----------|-------------------------------------------|
+| `EmeraldRecomp` | Pokémon Emerald | USA       | `f3ae088181bf583e55daf962a92bb46f4f1d07b7` |
 
 The runtime **refuses to launch on an unrecognized ROM** — the SHA-1 must match.
 
@@ -129,10 +125,11 @@ larger lobbies and Single-Pak multiboot are future work.
 | GBA button | Keyboard      |
 |------------|---------------|
 | D-Pad      | Arrow keys    |
-| A          | Z             |
-| B          | X             |
+| A          | X             |
+| B          | Z             |
+| L / R      | C / V         |
 | Start      | Enter         |
-| Select     | Backspace     |
+| Select     | Right Shift   |
 
 Save states: **Shift+F1–F9** save to a slot, **F1–F9** load it.
 
