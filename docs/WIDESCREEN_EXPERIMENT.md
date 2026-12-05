@@ -95,8 +95,8 @@ Build with the pinned engine checkout; no ROM regeneration is
 needed for this presentation change:
 
 ```powershell
-cmake --build build-rel-004 --target EmeraldRecomp emerald_extended_view_test emerald_view_capture_check mod_runtime_tests ppu_smoke_tests -j 6
-ctest --test-dir build-rel-004 -R '^emerald_extended_view_test$' --output-on-failure
+cmake --build build-rel-004 --target EmeraldRecomp EmeraldRecomp_view_tests mod_runtime_tests ppu_smoke_tests -j 6
+ctest --test-dir build-rel-004 -R '^EmeraldRecomp_view_tests$' --output-on-failure
 ctest --test-dir build-rel-004/gbarecomp_build -R '^(mod_runtime_tests|ppu_smoke_tests)$' --output-on-failure
 ```
 
