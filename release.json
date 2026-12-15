@@ -8,6 +8,10 @@
     "emerald": {
       "rom_sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7",
       "config": "variants/emerald/game.toml"
+    },
+    "emerald_it": {
+      "rom_sha1": "1692db322400c3141c5de2db38469913ceb1f4d4",
+      "config": "variants/emerald_it/game.toml"
     }
   },
   "artwork": "variants/emerald/launcher/boxart.tga",

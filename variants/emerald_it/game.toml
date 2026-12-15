@@ -1,6 +1,6 @@
 # game.toml — Pokémon Smeraldo (Emerald, Italian) — BPEI
 #
-# Paths resolve relative to THIS file's directory (variants/emerald/),
+# Paths resolve relative to THIS file's directory (variants/emerald_it/),
 # per runtime.cpp resolve_config_path.
 
 [game]
@@ -74,7 +74,7 @@ thumb = []
 # A stack destination has no symbol for the importer, so it is stated here;
 # it is deterministic for the in-game save path (Start > SAVE). Reviewed
 # 2026-09-23: after a bridged save the 0x30 live bytes at 0x03007C74 equal
-# ROM 0x082E1B70..0x082E1BA0 exactly (tools/touch_scenarios.py --bridge
+# ROM 0x082E2AFC..0x082E2B2C exactly (tools/touch_scenarios.py --bridge
 # save_prompt_tap_outside), and that was the only dispatch miss (x14, one per
 # sector). Boot (flash ID, save load) is already fully static. Other call
 # depths are now covered by the byte-validated native dispatch in
@@ -82,7 +82,7 @@ thumb = []
 # helper class as FRLG's ReadFlash1_stack and beads-mc7.4 (Ruby/Sapphire).
 [[code_copy]]
 runtime_start = 0x03007C74
-source_start  = 0x082E1B70
+source_start  = 0x082E2AFC
 size          = 0x30
 name          = "VerifyFlashSector_Core_stack_Buffer"
 note = "VerifyFlashSector stack-copies VerifyFlashSector_Core (save-path verify)"
@@ -97,11 +97,11 @@ note = "THUMB entry of the VerifyFlashSector_Core stack copy above"
 # This code executes even with a cable attached: AgbRFU_checkID probes for an
 # adapter during startup and receives normal-serial completion interrupts.
 # Linked native boot observed PC 03004664; its live bytes match IntrSIO32 at
-# 082E3554. The 0x960 extent is sizeof(block1), including its literal pools.
+# 082E44E0. The 0x960 extent is sizeof(block1), including its literal pools.
 # This supplies guest code coverage, not a Wireless Adapter implementation.
 [[code_copy]]
 runtime_start = 0x03004664
-source_start = 0x082E3554
+source_start = 0x082E44E0
 size = 0x960
 name = "IntrSIO32_RfuIntrStruct_block1"
 note = "STWI_init_all DMA copy into gRfuAPIBuffer; beads-5ae.3.19"
@@ -145,41 +145,41 @@ name = "STWI_stop_timer_in_RAM_copy"
 # original guest bodies run unchanged. They report which menu-input routine
 # processed input this frame, so taps map onto the menu actually on screen.
 [[mod_function_hook]]
-addr = 0x0819856C
+addr = 0x08198068
 mode = "thumb"
 note = "Menu_ProcessInput — sMenu live (wrapping)"
 
 [[mod_function_hook]]
-addr = 0x081985D8
+addr = 0x081980D4
 mode = "thumb"
 note = "Menu_ProcessInputNoWrap — sMenu live"
 
 [[mod_function_hook]]
-addr = 0x08198658
+addr = 0x08198154
 mode = "thumb"
 note = "ProcessMenuInput_other — sMenu live (wrapping)"
 
 [[mod_function_hook]]
-addr = 0x081986C4
+addr = 0x081981C0
 mode = "thumb"
 note = "Menu_ProcessInputNoWrapAround_other — sMenu live"
 
 [[mod_function_hook]]
-addr = 0x08198C58
+addr = 0x08198754
 mode = "thumb"
 note = "Menu_ProcessInputNoWrapClearOnChoose — Yes/No and similar"
 
 [[mod_function_hook]]
-addr = 0x08199334
+addr = 0x08198E30
 mode = "thumb"
 note = "Menu_ProcessGridInput — grid sMenu live"
 
 [[mod_function_hook]]
-addr = 0x081AE604
+addr = 0x081AE10C
 mode = "thumb"
 note = "ListMenu_ProcessInput(listTaskId) — list menu live"
 
 [[mod_function_hook]]
-addr = 0x08085DAC
+addr = 0x08085DC0
 mode = "thumb"
 note = "DoCB1_Overworld — field input processed this frame"

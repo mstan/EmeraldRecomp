@@ -1,0 +1,26 @@
+# Android runtime configuration for Pokémon Smeraldo (Italian, BPEI).
+# Gradle stages this as variants/emerald_it/game.toml inside the app's private
+# files directory; paths resolve relative to that location. The BIOS and ROM
+# are imported by the player on first launch (SHA-1 verified); neither ships
+# in the APK.
+
+[game]
+name       = "Pokémon Smeraldo"
+short_name = "emerald_it"
+
+[bios]
+path = "../../bios/gba_bios.bin"
+sha1 = "300c20df6731a33952ded8c436f7f186d25d3492"
+
+[rom]
+path = "../../roms/emerald_it.gba"
+sha1 = "1692db322400c3141c5de2db38469913ceb1f4d4"
+
+[save]
+type = "flash1m"
+size = "0x20000"
+path = "../../saves/emerald_it.sav"
+
+[runtime]
+debug_port   = 19893
+window_title = "SmeraldoRecomp"
