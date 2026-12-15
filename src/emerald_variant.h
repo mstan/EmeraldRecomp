@@ -11,6 +11,8 @@
 
 #ifdef EMERALD_VARIANT_ITA
 #define EM_ADDR(usa, ita) (ita)
+#define EMERALD_MOD_GAME_ID "pokemon-emerald-it"
 #else
 #define EM_ADDR(usa, ita) (usa)
+#define EMERALD_MOD_GAME_ID "pokemon-emerald-us"
 #endif
