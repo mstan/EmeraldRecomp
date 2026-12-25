@@ -78,6 +78,17 @@ The runtime **refuses to launch on an unrecognized ROM** — the SHA-1 must matc
    The path is cached next to the exe for future launches.
 4. Press **Play** in the shared launcher.
 
+## Pixel smoothing
+
+For smoother pixel edges, enable **Pixel Smoothing** in the launcher's **Mods**
+page and select HQ2x, HQ3x, HQ4x, xBR or ScaleFX before Play. It is off by
+default, only one filter applies at a time, and game behavior is unchanged. It
+uses additional CPU time and memory. The HQ filters need the desktop version.
+
+xBR is by Hyllian and ScaleFX by Sp00kyFox; their MIT notices are in `licenses`.
+The HQ filters are by Maxim Stepin and Cameron Zemek; that replaceable library
+and its LGPL source are included under `third-party/hqx`.
+
 ## Android saved games
 
 Use **Saved game** on the launch screen to import or export a raw `.sav` file
