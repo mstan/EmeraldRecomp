@@ -2,7 +2,7 @@
   "name": "Pok\u00e9mon Emerald Version",
   "target": "EmeraldRecomp",
   "repository": "mstan/EmeraldRecomp",
-  "version": "0.1.9",
+  "version": "0.2.0",
   "default_variant": "emerald",
   "variants": {
     "emerald": {

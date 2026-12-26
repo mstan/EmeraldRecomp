@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(EmeraldRecomp VERSION 0.1.9 LANGUAGES C CXX)
+project(EmeraldRecomp VERSION 0.2.0 LANGUAGES C CXX)
 set(GBARECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/gbarecomp" CACHE PATH "Shared engine")
 include("${GBARECOMP_ROOT}/cmake/GbaGame.cmake")
 set(GBARECOMP_ENABLE_PIXEL_FILTERS ON CACHE BOOL "Pixel Smoothing display mod")
