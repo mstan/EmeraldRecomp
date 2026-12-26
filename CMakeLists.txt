@@ -1,7 +1,12 @@
 cmake_minimum_required(VERSION 3.20)
-project(EmeraldRecomp VERSION 0.1.9 LANGUAGES C CXX)
+project(EmeraldRecomp VERSION 0.2.0 LANGUAGES C CXX)
 set(GBARECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/gbarecomp" CACHE PATH "Shared engine")
 include("${GBARECOMP_ROOT}/cmake/GbaGame.cmake")
+set(GBARECOMP_ENABLE_PIXEL_FILTERS ON CACHE BOOL "Pixel Smoothing display mod")
+if(NOT ANDROID)
+    # The replaceable HQx library is a desktop file beside the game.
+    set(GBARECOMP_ENABLE_HQ2X ON CACHE BOOL "HQ2x, HQ3x and HQ4x choices")
+endif()
 if(ANDROID)
     set(_target main)
     set(_netplay)
@@ -23,6 +28,11 @@ gbarecomp_add_game(${_target} ${_netplay}
         src/mods/emerald_absolute_rtc_plugin.cpp src/touch/emerald_scene.cpp
         src/touch/emerald_touch.cpp src/touch/emerald_touch_menus.cpp
         src/touch/emerald_touch_battle.cpp src/touch/emerald_touch_field.cpp)
+
+gbarecomp_target_pixel_smoothing(${_target}
+    PACKAGE pokemon-emerald.enhancement.pixel-smoothing
+    FEATURE pixel-smoothing
+    PLUGIN pokemon-emerald.pixel-smoothing)
 
 include("${GBARECOMP_ROOT}/cmake/GbaGen3View.cmake")
 gbarecomp_target_gen3_view(${_target} PROFILE src/gen3_profile.cpp)

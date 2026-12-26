@@ -1,0 +1,51 @@
+format_version = 1
+id = "pokemon-emerald.enhancement.pixel-smoothing"
+version = "1.0.0"
+name = "Pixel Smoothing"
+author = "Maxim Stepin and Cameron Zemek (HQ), Hyllian (xBR), Sp00kyFox (ScaleFX); integration by mstan"
+description = "Optional edge-aware pixel smoothing. HQ2x, HQ3x and HQ4x by Maxim Stepin and Cameron Zemek, xBR by Hyllian, ScaleFX by Sp00kyFox."
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "pokemon-emerald-us"
+rom_sha1 = "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
+
+[[feature]]
+id = "pixel-smoothing"
+name = "Pixel Smoothing"
+description = "Smooth pixel edges before fitting the picture to the window. HQ filters and xBR blend colors; ScaleFX keeps the original colors. Larger filters use more CPU time and memory. Turn off for normal pixels."
+group = "Presentation"
+default_enabled = false
+
+[[plugin]]
+feature = "pixel-smoothing"
+id = "pokemon-emerald.pixel-smoothing"
+
+[[option]]
+feature = "pixel-smoothing"
+id = "filter"
+label = "Filter"
+type = "choice"
+default = "scalefx"
+
+[[option.choice]]
+value = "hq2x"
+label = "HQ2x (2x)"
+
+[[option.choice]]
+value = "hq3x"
+label = "HQ3x (3x)"
+
+[[option.choice]]
+value = "hq4x"
+label = "HQ4x (4x)"
+
+[[option.choice]]
+value = "xbr"
+label = "xBR (4x)"
+
+[[option.choice]]
+value = "scalefx"
+label = "ScaleFX (3x)"
