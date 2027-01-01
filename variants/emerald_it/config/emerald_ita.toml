@@ -1,0 +1,12 @@
+# emerald_ita.toml — region overrides for Pokémon Smeraldo (Italian, BPEI).
+#
+# Layered on top of ../game.toml. SHA-1 is pret/pokeemerald's rom_it.sha1
+# (multi-language branch); the symbols in ../symbols were imported from a build
+# that reproduces it byte-for-byte.
+
+[rom]
+sha1  = "1692db322400c3141c5de2db38469913ceb1f4d4"
+
+[save]
+type = "flash1m"    # same cart hardware as USA: 1 Mbit flash + RTC
+size = "0x20000"

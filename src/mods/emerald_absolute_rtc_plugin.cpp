@@ -1,12 +1,13 @@
 #include "mod_runtime.h"
 #include "runtime_arm.h"
+#include "../emerald_variant.h"
 
 #include <cstdint>
 
 namespace {
 
-constexpr std::uint32_t kRtcCalcLocalTime = 0x0802F588u;
-constexpr std::uint32_t kInitClockWithRtc = 0x08135130u;
+constexpr std::uint32_t kRtcCalcLocalTime = EM_ADDR(0x0802F588u, 0x0802F58Cu);
+constexpr std::uint32_t kInitClockWithRtc = EM_ADDR(0x08135130u, 0x08134D40u);
 
 constexpr std::uint32_t kSaveBlock2Ptr = 0x03005D90u;
 constexpr std::uint32_t kLocalTimeOffset = 0x98u;

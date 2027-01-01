@@ -12,6 +12,10 @@ save_compatibility = "shared"
 game_id = "pokemon-emerald-us"
 rom_sha1 = "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
 
+[[target]]
+game_id = "pokemon-emerald-it"
+rom_sha1 = "1692db322400c3141c5de2db38469913ceb1f4d4"
+
 [[feature]]
 id = "absolute-rtc"
 name = "Absolute RTC"

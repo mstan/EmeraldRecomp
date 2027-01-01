@@ -1,4 +1,5 @@
 #include "game_entry.h"
+#include "emerald_variant.h"
 #include "runtime_arm.h"
 #include "emerald_ram_dispatch.h"
 #include "field_view.h"
@@ -33,7 +34,7 @@ void configure(gbarecomp::RunOptions& opts, bool mobile) {
     // CRC32 of the pinned ROM (same dump the SHA-1 gates on); the
     // launcher's GAME card uses it for its "ROM verified" check.
     opts.builtin_rom_crc32 = GBARECOMP_BUILTIN_CRC32;
-    opts.mod_game_id       = "pokemon-emerald-us";
+    opts.mod_game_id       = EMERALD_MOD_GAME_ID;
     gen3::configure_view(opts, gen3::game_profile());
     opts.launcher_region   = (sizeof(GBARECOMP_BUILTIN_REGION) > 1)
                                  ? GBARECOMP_BUILTIN_REGION

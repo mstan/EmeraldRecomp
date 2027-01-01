@@ -1,0 +1,185 @@
+# game.toml — Pokémon Smeraldo (Emerald, Italian) — BPEI
+#
+# Paths resolve relative to THIS file's directory (variants/emerald_it/),
+# per runtime.cpp resolve_config_path.
+
+[game]
+name           = "Pokémon Smeraldo"
+short_name     = "emerald_it"
+default_region = "ita"
+
+[bios]
+path = "../../../gbarecomp/bios/gba_bios.bin"   # override via --bios
+sha1 = "300c20df6731a33952ded8c436f7f186d25d3492"
+# HLE BIOS backend (opt-in). hle = true services SWIs via High-Level Emulation
+# and skips the BIOS boot intro; any SWI HLE doesn't implement falls back to the
+# recompiled (LLE) BIOS, which stays the default + correctness oracle. Set
+# hle_keep_intro = true to keep the real BIOS intro while still HLE'ing SWIs.
+# CLI (--bios-hle / --no-bios-hle / --bios-hle-keep-intro) and env
+# (GBARECOMP_BIOS_HLE / GBARECOMP_BIOS_HLE_KEEP_INTRO) override these.
+# Default is LLE (the recompiled real BIOS) — uncomment to opt in:
+# hle            = true
+# hle_keep_intro = false
+
+[rom]
+path = "roms/emerald_it.gba"   # user-provided; gitignored
+# sha1 filled in per region in config/<region>.toml (1692db32…).
+
+# ── Recompiler program identity (consumed by gba_recompile) ─────────
+#
+# This file is the BASE config for the recompile: it owns [program] and
+# [identity] and wins every conflict with the generated overlays layered
+# on top of it (symbols/BPEI_symbols.toml, symbols/BPEI_reviewed_seeds.toml).
+#
+# Before 2026-08-21 the recompile was driven by the importer's generated
+# symbols/emerald_usa.toml INSTEAD of this file, because only that file had
+# a [program] table. That meant every regeneration silently replaced the
+# hand-authored config, and no reviewed entry could survive an import. The
+# values here are carried over verbatim from that generated file.
+[program]
+name         = "Pokemon Smeraldo (Italy)"
+id           = "emerald_it"
+load_address = 0x08000000
+size         = 0x01000000
+entry_pc     = 0x08000000
+codegen_shards = 64
+# Emit a native resume entry at every instruction boundary so an IRQ or SWI
+# return never needs the interpreter or the self-heal path.
+static_resume_all = true
+
+[identity]
+sha1 = "1692db322400c3141c5de2db38469913ceb1f4d4"
+
+[recompiler]
+entry_point   = "0x08000000"
+seeds         = "symbols/imported_symbols.tsv"
+boundaries    = "symbols/function_boundaries.tsv"
+out_dir       = "generated"
+strict        = true
+
+[save]
+type = "flash1m"          # Emerald: 1 Mbit (128 KB) flash + RTC
+
+[runtime]
+debug_port    = 19893
+window_title  = "SmeraldoRecomp"
+
+[functions]
+arm   = []
+thumb = []
+
+# ── Runtime code copy that is NOT symbol-derivable ──────────────────────
+# VerifyFlashSector (agb_flash.c) stack-copies VerifyFlashSector_Core into a
+# stack-local buffer and calls it there, once per sector written by a save.
+# A stack destination has no symbol for the importer, so it is stated here;
+# it is deterministic for the in-game save path (Start > SAVE). Reviewed
+# 2026-09-23: after a bridged save the 0x30 live bytes at 0x03007C74 equal
+# ROM 0x082E2AFC..0x082E2B2C exactly (tools/touch_scenarios.py --bridge
+# save_prompt_tap_outside), and that was the only dispatch miss (x14, one per
+# sector). Boot (flash ID, save load) is already fully static. Other call
+# depths are now covered by the byte-validated native dispatch in
+# src/emerald_ram_dispatch.h, also installed per multiplayer instance. Same
+# helper class as FRLG's ReadFlash1_stack and beads-mc7.4 (Ruby/Sapphire).
+[[code_copy]]
+runtime_start = 0x03007C74
+source_start  = 0x082E2AFC
+size          = 0x30
+name          = "VerifyFlashSector_Core_stack_Buffer"
+note = "VerifyFlashSector stack-copies VerifyFlashSector_Core (save-path verify)"
+
+[[extra_func]]
+addr = 0x03007C74
+mode = "thumb"
+name = "VerifyFlashSector_Core_stack"
+note = "THUMB entry of the VerifyFlashSector_Core stack copy above"
+
+# STWI_init_all copies the serial IRQ handler into RfuIntrStruct.block1.
+# This code executes even with a cable attached: AgbRFU_checkID probes for an
+# adapter during startup and receives normal-serial completion interrupts.
+# Linked native boot observed PC 03004664; its live bytes match IntrSIO32 at
+# 082E44E0. The 0x960 extent is sizeof(block1), including its literal pools.
+# This supplies guest code coverage, not a Wireless Adapter implementation.
+[[code_copy]]
+runtime_start = 0x03004664
+source_start = 0x082E44E0
+size = 0x960
+name = "IntrSIO32_RfuIntrStruct_block1"
+note = "STWI_init_all DMA copy into gRfuAPIBuffer; beads-5ae.3.19"
+
+[[extra_func]]
+addr = 0x03004664
+mode = "arm"
+name = "IntrSIO32_ram_entry"
+note = "native serial IRQ entry during adapter detection and communication"
+
+# The entry dispatches through function pointers into the same copied block.
+# These ARM routines are not discoverable by following direct branches from
+# IntrSIO32. Offsets match the ROM symbols in the byte-matching decompilation.
+[[extra_func]]
+addr = 0x030046C8
+mode = "arm"
+name = "sio32intr_clock_master_ram"
+
+[[extra_func]]
+addr = 0x03004958
+mode = "arm"
+name = "sio32intr_clock_slave_ram"
+
+[[extra_func]]
+addr = 0x03004D64
+mode = "arm"
+name = "handshake_wait_ram"
+
+[[extra_func]]
+addr = 0x03004DCC
+mode = "arm"
+name = "STWI_set_timer_in_RAM_copy"
+
+[[extra_func]]
+addr = 0x03004EDC
+mode = "arm"
+name = "STWI_stop_timer_in_RAM_copy"
+
+# ── Touch input probes (src/touch/emerald_scene.cpp) ─────────────────────
+# Observe-only entry guards: the registered callbacks always decline, so the
+# original guest bodies run unchanged. They report which menu-input routine
+# processed input this frame, so taps map onto the menu actually on screen.
+[[mod_function_hook]]
+addr = 0x08198068
+mode = "thumb"
+note = "Menu_ProcessInput — sMenu live (wrapping)"
+
+[[mod_function_hook]]
+addr = 0x081980D4
+mode = "thumb"
+note = "Menu_ProcessInputNoWrap — sMenu live"
+
+[[mod_function_hook]]
+addr = 0x08198154
+mode = "thumb"
+note = "ProcessMenuInput_other — sMenu live (wrapping)"
+
+[[mod_function_hook]]
+addr = 0x081981C0
+mode = "thumb"
+note = "Menu_ProcessInputNoWrapAround_other — sMenu live"
+
+[[mod_function_hook]]
+addr = 0x08198754
+mode = "thumb"
+note = "Menu_ProcessInputNoWrapClearOnChoose — Yes/No and similar"
+
+[[mod_function_hook]]
+addr = 0x08198E30
+mode = "thumb"
+note = "Menu_ProcessGridInput — grid sMenu live"
+
+[[mod_function_hook]]
+addr = 0x081AE10C
+mode = "thumb"
+note = "ListMenu_ProcessInput(listTaskId) — list menu live"
+
+[[mod_function_hook]]
+addr = 0x08085DC0
+mode = "thumb"
+note = "DoCB1_Overworld — field input processed this frame"
