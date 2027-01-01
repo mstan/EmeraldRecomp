@@ -1,7 +1,7 @@
 # EmeraldRecomp — Pokémon Emerald, Recompiled
 
 > _This recompilation is a **byproduct of developing
-> [gbarecomp](https://github.com/mstan/gbarecomp)** — the games are the proving ground, the framework is the goal.
+> [gbarecomp](https://github.com/RetroPortingToolKit/gbarecomp)** — the games are the proving ground, the framework is the goal.
 > **These are in-development previews, not finished ports — expect rough
 > edges**, and depth will keep landing over months, not days. My time for any
 > one title is limited, so I ask for your patience. Contributions are welcome —
@@ -10,7 +10,7 @@
 > [Recomp + AI: 5 Months Later »](https://1379.tech/recomp-ai-5-months-later/)_
 
 Static recompilation of **Pokémon Emerald** (Game Boy Advance) to native PC, built
-on the [`gbarecomp`](https://github.com/mstan/gbarecomp) framework.
+on the [`gbarecomp`](https://github.com/RetroPortingToolKit/gbarecomp) framework.
 
 Its Gen3 siblings live in
 [`FireRedLeafGreenRecomp`](https://github.com/mstan/FireRedLeafGreenRecomp) (FireRed + LeafGreen) and
@@ -124,7 +124,7 @@ Cable multiplayer has been play-tested. Wireless currently has validated Union
 Room entry, mutual discovery and contact, deterministic replay, and input
 netplay under simulated latency/jitter. Full wireless trades/battles and all
 RFU recovery behavior have not yet been qualified. See the engine's
-[wireless validation and limits](https://github.com/mstan/gbarecomp/blob/main/docs/WIRELESS.md).
+[wireless validation and limits](https://github.com/RetroPortingToolKit/gbarecomp/blob/main/docs/WIRELESS.md).
 
 **v0.1.1** binaries include experimental Wireless Adapter Union Room support;
 **v0.1.0** contains cable support only. Merging source does not replace old
