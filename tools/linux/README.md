@@ -1,7 +1,7 @@
 # Pokémon Emerald - GBA static recompilation (Linux x86_64 AppImage) v@VERSION@
 
 An optimized native port: the game's ARM7TDMI code is statically recompiled to
-native code with the [gbarecomp](https://github.com/mstan/gbarecomp) framework.
+native code with the [gbarecomp](https://github.com/RetroPortingToolKit/gbarecomp) framework.
 
 ## You supply the ROM
 
